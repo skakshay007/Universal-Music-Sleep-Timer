@@ -1,0 +1,18 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+app/build
+
+# Android Release Signing Secrets (NEVER commit keystores or password files)
+*.jks
+*.keystore
+*.p12
+/keystore/
+keystore.properties
