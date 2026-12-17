@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Exact alarm scheduling for accurate sleep-timer completion when screen is off -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Restore pending timers safely after a device reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Ongoing timer status and completion notifications on Android 13+ (API 33+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Bounded partial wake lock during timer expiration / fade-out execution -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Optional Do Not Disturb activation when sleep timer finishes -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!-- Android 11+ (API 30+) package visibility for supported music players -->
+    <queries>
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.apple.android.music" />
+        <package android:name="com.soundcloud.android" />
+        <package android:name="org.videolan.vlc" />
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".SleepTimerApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.UniversalMusicSleepTimer">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.UniversalMusicSleepTimer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            NotificationListenerService required by Android's MediaSessionManager.getActiveSessions()
+            to inspect and pause active third-party media sessions (Spotify, YouTube Music).
+            This service never reads, stores, or uploads personal notification messages, and
+            explicitly opts out of conversation, alerting, and silent notification events on Android 12+.
+        -->
+        <service
+            android:name=".service.MusicNotificationListenerService"
+            android:exported="true"
+            android:label="@string/notification_listener_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.default_filter_types"
+                android:value="ongoing" />
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations|alerting|silent" />
+        </service>
+
+        <!-- Quick Settings Tile for 1-tap sleep timer toggle from Android shade -->
+        <service
+            android:name=".service.SleepTimerTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification_timer"
+            android:label="@string/quick_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Internal BroadcastReceiver triggered via explicit PendingIntents from AlarmManager and Notifications -->
+        <receiver
+            android:name=".receiver.TimerCompletionReceiver"
+            android:exported="false" />
+
+        <!-- BroadcastReceiver to recover or expire timers after device reboot or app update -->
+        <receiver
+            android:name=".receiver.BootCompletedReceiver"
+            android:directBootAware="false"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

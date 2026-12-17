@@ -14,5 +14,10 @@ app/build
 *.jks
 *.keystore
 *.p12
+*.pk8
+*.pem
 /keystore/
 keystore.properties
+
+# Local AI agent skills
+.agents/

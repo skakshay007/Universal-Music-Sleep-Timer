@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.UniversalMusicSleepTimer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#050714</item>
+        <item name="android:navigationBarColor">#050714</item>
+        <item name="android:windowBackground">#050714</item>
+    </style>
+</resources>

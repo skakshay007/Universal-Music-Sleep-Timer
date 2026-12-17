@@ -1,8 +1,20 @@
 # Universal Music Sleep Timer — Native Android Application
 
-**Universal Music Sleep Timer** is a native Android application built with **Kotlin**, **Jetpack Compose (Material 3)**, **Android MediaSession APIs**, **NotificationListenerService**, **AlarmManager**, and **Jetpack DataStore**.
+**Universal Music Sleep Timer** is a native Android application built with **Kotlin**, **Jetpack Compose**, **iOS-inspired Liquid Glass UI**, **Android MediaSession APIs**, **NotificationListenerService**, **Quick Settings TileService**, **AlarmManager**, and **Jetpack DataStore**.
 
-It allows users to play music in third-party apps such as **Spotify** (`com.spotify.music`) and **YouTube Music** (`com.google.android.apps.youtube.music`), start a sleep countdown (or **End of track** timer), lock their phone or leave the app, and automatically pause the target music player when the countdown expires.
+It allows users to play music in third-party apps such as **Spotify** (`com.spotify.music`), **YouTube Music** (`com.google.android.apps.youtube.music`), **Apple Music**, **SoundCloud**, **VLC** (or any compatible MediaSession app), start a sleep countdown (or **End of track** timer), lock their phone or leave the app, and automatically pause the target music player when the countdown expires.
+
+## Highlights & Features
+
+- **iOS Midnight Aurora & Liquid Glass UI**: Translucent frosted glass cards with specular rim borders, luminous radial aurora backdrop, spring-animated iPhone-style switches, and 1-tap Control Center quick-start pills (`15m`, `30m`, `45m`, `Track End`).
+- **Quick Settings Tile (`SleepTimerTileService`)**: Add the **Sleep Timer** tile to Android's Quick Settings shade for 1-tap timer start/cancel without opening the app.
+- **Smart Sleep Automations**:
+  - **Volume Fade-Out**: Optional gradual fade-out (`5s`–`30s`) with safe original volume restoration.
+  - **Do Not Disturb on Finish**: Optionally activates Priority DND (keeping morning alarms active) when playback pauses.
+  - **Shake to Add +5 Mins**: Gently shake your phone while the timer screen is active to extend the countdown by 5 minutes.
+- **End of Track Mode**: Computes exact remaining track time from `MediaMetadata` and `PlaybackState`.
+- **Reliable Background Execution**: Persisted in Jetpack DataStore, scheduled with Doze-aware `AlarmManager`, and recovered automatically after device reboot (`BootCompletedReceiver`).
+- **GitHub Actions CI**: Automated unit tests and Debug APK builds via [`.github/workflows/android.yml`](.github/workflows/android.yml).
 
 ---
 
@@ -29,18 +41,22 @@ app/src/main/java/com/universalsleeptimer/
 │   ├── BootCompletedReceiver.kt           # Restores future alarms or expires past deadlines after reboot
 │   └── TimerCompletionReceiver.kt         # Handles AlarmManager expiration, fade start, +5m & Cancel actions
 ├── service/
-│   └── MusicNotificationListenerService.kt# Bound NotificationListenerService required for getActiveSessions()
+│   ├── MusicNotificationListenerService.kt# Bound NotificationListenerService required for getActiveSessions()
+│   └── SleepTimerTileService.kt           # Android Quick Settings Tile for 1-tap timer toggle
 ├── system/
 │   ├── AlarmScheduler.kt                  # Exact & fallback Doze-aware AlarmManager scheduling
+│   ├── DndController.kt                   # Optional Priority Do Not Disturb activation on expiry
 │   ├── NotificationHelper.kt              # Efficient chronometer ongoing notification & completion report
 │   ├── PermissionHelper.kt                # Runtime & system Settings permission checks + intents
+│   ├── ShakeDetector.kt                   # Accelerometer shake-to-extend (+5m) detector
 │   ├── TimerCoordinator.kt                # Mutex-protected lifecycle coordinator for start/extend/cancel/expire
 │   └── VolumeFadeController.kt            # Gradual AudioManager.STREAM_MUSIC fade-out & safe restoration
 └── ui/
     ├── TimerViewModel.kt                  # Lifecycle-aware MVVM state holder
     ├── components/
-    │   ├── CustomTimeDialog.kt            # Hours & minutes selector with validation
-    │   └── TimerBottomSheet.kt            # Dark "Sleep timer" modal bottom sheet
+    │   ├── CustomTimeDialog.kt            # Liquid Glass hours & minutes selector with validation
+    │   ├── GlassComponents.kt             # Midnight aurora backdrop, frosted glass cards & iOS switches
+    │   └── TimerBottomSheet.kt            # Grouped inset Liquid Glass "Sleep Timer" sheet
     ├── screens/
     │   ├── HomeScreen.kt                  # Circular countdown, player detector, controls & permissions
     │   └── SettingsScreen.kt              # Volume fade-out, supported apps & reliability documentation
@@ -116,18 +132,20 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ## 4. Installing the APK on an Android Phone
 
-### Method 1: Install via ADB (USB Debugging)
+> **Important**: For sharing or installing on physical devices (such as via GitHub Releases), always distribute the signed production release APK (`app/build/outputs/apk/release/app-release.apk`), never `app-debug.apk`.
+
+### Method 1: Download from GitHub Releases or Direct APK Transfer
+1. Download `app-release.apk` from the repository's **GitHub Releases** page (or transfer `app/build/outputs/apk/release/app-release.apk` to your phone).
+2. Open the `.apk` file using your phone's **Files** app or browser downloads list.
+3. If prompted, allow **Install unknown apps** for your browser or file manager, then tap **Install**.
+
+### Method 2: Install via ADB (USB Debugging)
 1. Enable **Developer options** and **USB debugging** on your Android phone.
 2. Connect the phone to your computer via USB and accept the debugging prompt.
 3. Run:
    ```powershell
-   adb install -r app\build\outputs\apk\debug\app-debug.apk
+   adb install -r app\build\outputs\apk\release\app-release.apk
    ```
-
-### Method 2: Direct APK Transfer
-1. Copy `app/build/outputs/apk/debug/app-debug.apk` to your Android phone via USB file transfer, Google Drive, or Nearby Share / Quick Share.
-2. Open the `.apk` file using your phone's **Files** app.
-3. If prompted, allow **Install unknown apps** for your file manager, then tap **Install**.
 
 ---
 

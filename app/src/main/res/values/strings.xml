@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Universal Music Sleep Timer</string>
+    <string name="quick_tile_label">Sleep Timer</string>
+    <string name="notification_listener_service_label">Universal Music Sleep Timer Media Session Access</string>
+    <string name="notification_channel_active_name">Active Sleep Timer</string>
+    <string name="notification_channel_active_desc">Shows the ongoing sleep timer countdown and quick actions (+5 Mins, Cancel).</string>
+    <string name="notification_channel_complete_name">Sleep Timer Completion</string>
+    <string name="notification_channel_complete_desc">Reports whether playback was paused when the sleep timer finishes.</string>
+</resources>
